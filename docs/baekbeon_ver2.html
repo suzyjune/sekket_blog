@@ -1,0 +1,282 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>백 번의 어제 - 이야기 영상</title><style>
+:root{--bg:#080910;--white:#fff;--muted:rgba(255,255,255,.78)}*{box-sizing:border-box}body{margin:0;background:#080910;color:white;font-family:"Noto Serif KR","Nanum Myeongjo",serif}.wrap{max-width:1100px;margin:0 auto;padding:18px}.player{position:relative;width:100%;aspect-ratio:16/9;background:#090a12;overflow:hidden;border-radius:14px;box-shadow:0 18px 60px #0009}.art{position:absolute;inset:0;background-size:cover;background-position:center;background-repeat:no-repeat;opacity:0;transform:scale(1.025);transition:opacity 1.15s cubic-bezier(.22,.61,.36,1),transform 8s linear;will-change:opacity}.art.show{opacity:1;transform:scale(1)}.artNext{z-index:1}.shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,5,12,.20),rgba(4,5,12,.12) 38%,rgba(4,5,12,.48));}.captionBox{position:absolute;left:6%;right:6%;bottom:11%;padding:0;background:transparent;border:0;border-radius:0;text-align:center;backdrop-filter:none;opacity:0;transform:translateY(22px);transition:opacity .38s ease,transform .42s cubic-bezier(.2,.7,.2,1);pointer-events:none}.captionBox.show{opacity:1;transform:translateY(0)}.caption{font-size:clamp(17px,2.45vw,30px);line-height:1.55;letter-spacing:.015em;white-space:pre-line;text-shadow:0 2px 5px #000,0 3px 18px #000,0 0 28px #000}.titleCard{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;background:radial-gradient(ellipse at center,#20202b 0%,#090a11 66%,#05060a 100%);text-align:center;padding:24px;opacity:0;transition:opacity .55s ease}.titleCard.show{opacity:1;transform:translateY(0)}.titleCard .main{font-size:clamp(26px,4.4vw,52px);line-height:1.45;letter-spacing:.08em;text-shadow:0 0 24px #c6b6ff55}.titleCard .sub{font-size:clamp(14px,2vw,22px);margin-top:18px;color:#d9d4e8;letter-spacing:.2em}.ornament{width:90px;height:1px;background:linear-gradient(90deg,transparent,#d8c8ff,transparent);margin-top:25px}.hud{display:flex;align-items:center;gap:12px;margin-top:13px;color:#ddd;font-family:Arial,sans-serif;font-size:13px}button{border:1px solid #ffffff35;background:#171925;color:#fff;border-radius:30px;padding:10px 18px;cursor:pointer}button:hover{background:#292c3b}.progress{height:4px;background:#ffffff22;border-radius:10px;flex:1;overflow:hidden;cursor:pointer}.bar{height:100%;width:0;background:#e6d8ff;transition:width .15s linear}.clock{min-width:84px;text-align:right;font-variant-numeric:tabular-nums}.note{color:#a8a8b4;font:12px/1.6 Arial,sans-serif;margin:10px 2px}.playOverlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#05060a44;z-index:5;transition:opacity .3s}.playOverlay.hide{opacity:0;pointer-events:none}.bigPlay{font:16px Arial,sans-serif;padding:15px 25px;background:#171925dd;border-color:#ffffff66}@media(max-width:600px){.wrap{padding:8px}.player{border-radius:8px}.captionBox{left:4%;right:4%;bottom:8%;padding:12px}.hud{gap:7px}button{padding:9px 13px}}
+
+/* Atmospheric overlay: decorative light, bokeh and scene-specific particles */
+.player{isolation:isolate}
+.art{z-index:0}
+.shade{z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(8,7,18,.10),rgba(8,7,18,.04) 42%,rgba(8,7,18,.34))}
+.atmosphere{position:absolute;inset:0;z-index:2;overflow:hidden;pointer-events:none;opacity:1;transition:opacity .55s ease;
+ background:
+ radial-gradient(circle at 17% 23%,rgba(255,226,244,.22) 0 1.2%,transparent 5.5%),
+ radial-gradient(circle at 82% 18%,rgba(255,239,190,.20) 0 1%,transparent 6%),
+ radial-gradient(circle at 73% 76%,rgba(211,190,255,.18) 0 1.4%,transparent 7%),
+ radial-gradient(circle at 28% 82%,rgba(255,218,230,.15) 0 1%,transparent 6%),
+ linear-gradient(125deg,rgba(255,220,239,.06),rgba(196,190,255,.08),rgba(255,238,194,.06));
+ mix-blend-mode:screen}
+.atmosphere:before{content:"";position:absolute;inset:-25%;opacity:.42;background:radial-gradient(ellipse at 50% 50%,transparent 30%,rgba(10,8,24,.15) 100%);animation:ambientPulse 8s ease-in-out infinite alternate}
+.atmosphere:after{content:"";position:absolute;inset:-40%;opacity:.26;background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.22) 49%,transparent 59%);transform:translateX(-45%);animation:lightSweep 11s ease-in-out infinite}
+.particle{position:absolute;display:block;left:var(--x);top:var(--y);width:var(--size);height:var(--size);border-radius:50%;background:radial-gradient(circle,#fff 0,rgba(255,244,214,.85) 24%,rgba(255,226,190,.12) 72%,transparent 100%);box-shadow:0 0 9px 2px rgba(255,239,205,.28);opacity:0;animation:twinkle var(--dur) ease-in-out var(--delay) infinite;}
+.petal{position:absolute;left:var(--x);top:-9%;width:var(--size);height:calc(var(--size)*.68);border-radius:90% 8% 90% 8%;background:linear-gradient(135deg,rgba(255,245,250,.96),rgba(244,166,202,.82));box-shadow:0 1px 5px #fff6;opacity:0;transform:rotate(var(--rot));animation:petalFall var(--dur) linear var(--delay) infinite}
+.player.scene-cherry .atmosphere{background-color:rgba(255,202,224,.05)}
+.player.scene-cherry .atmosphere:before{opacity:.22}
+.player.scene-cherry .petal{opacity:.9}
+.player.scene-watch .particle,.player.scene-prayer .particle,.player.scene-rescue .particle{background:radial-gradient(circle,#fff8d9 0,rgba(255,207,119,.9) 25%,rgba(255,193,89,.08) 75%,transparent 100%);box-shadow:0 0 12px 3px rgba(255,206,119,.35)}
+.player.scene-sunrise .atmosphere,.player.scene-plane .atmosphere,.player.scene-wedding .atmosphere{background-color:rgba(255,231,181,.06)}
+.player.scene-title .atmosphere{opacity:0}
+.captionBox{z-index:4}
+.captionBox{transform:none;transition:opacity .62s ease}
+.captionBox.show{transform:none}
+.captionBox .caption{opacity:0;transform:none;filter:blur(4px);transition:opacity .68s ease,filter .68s ease}
+.captionBox.show .caption{opacity:1;filter:blur(0)}
+.titleCard{z-index:5;transform:translateY(22px);transition:opacity .65s ease,transform .75s cubic-bezier(.18,.72,.25,1)}
+.playOverlay{z-index:8}
+@keyframes twinkle{0%,100%{opacity:0;transform:scale(.45)}35%{opacity:.72}55%{opacity:.25;transform:scale(1.25)}75%{opacity:.85}}
+@keyframes petalFall{0%{transform:translate3d(0,-8vh,0) rotate(var(--rot));opacity:0}8%{opacity:.88}50%{transform:translate3d(var(--drift),52vh,0) rotate(calc(var(--rot) + 150deg));opacity:.8}100%{transform:translate3d(calc(var(--drift)*-.55),112vh,0) rotate(calc(var(--rot) + 330deg));opacity:0}}
+@keyframes ambientPulse{from{transform:scale(.96);opacity:.24}to{transform:scale(1.04);opacity:.5}}
+@keyframes lightSweep{0%,20%{transform:translateX(-55%) rotate(0deg)}70%,100%{transform:translateX(55%) rotate(0deg)}}
+@media(prefers-reduced-motion:reduce){.particle,.petal,.atmosphere:before,.atmosphere:after{animation:none!important}.particle{opacity:.25}.petal{opacity:.5}}
+@media(max-width:600px){.atmosphere:after{animation-duration:14s}.particle{box-shadow:0 0 6px 1px rgba(255,239,205,.2)}}
+
+
+/* Scene-specific motion design */
+.player.scene-wedding .particle{animation-name:warmBokeh;filter:blur(.3px);box-shadow:0 0 18px 5px rgba(255,220,157,.32)}
+.player.scene-watch .particle{animation-name:clockOrbit;background:radial-gradient(circle,#fff8d9 0,rgba(255,204,117,.85) 30%,transparent 75%);box-shadow:0 0 13px 3px rgba(255,202,112,.4)}
+.player.scene-truck .particle{width:2px!important;height:22px!important;border-radius:8px;background:linear-gradient(180deg,transparent,#fff8e9,transparent);box-shadow:none;animation-name:fastStreak}
+.player.scene-funeral .particle{background:radial-gradient(circle,#e6e4e9 0,rgba(183,187,199,.55) 40%,transparent 78%);box-shadow:0 0 7px 1px rgba(220,224,235,.16);animation-name:fallingAsh}
+.player.scene-sunrise .atmosphere{background:radial-gradient(ellipse at 50% 100%,rgba(255,198,112,.24),transparent 62%),linear-gradient(0deg,rgba(255,211,145,.12),transparent 65%)}
+.player.scene-sunrise .atmosphere:after{inset:-55%;opacity:.34;background:repeating-conic-gradient(from 0deg at 50% 100%,transparent 0deg 12deg,rgba(255,232,183,.18) 13deg 14deg,transparent 15deg 25deg);animation:sunRays 18s linear infinite}
+.player.scene-cross .particle{background:radial-gradient(circle,#fff 0,rgba(221,229,255,.65) 35%,transparent 78%);box-shadow:0 0 10px 2px rgba(221,229,255,.3);animation-name:hopeFloat}
+.player.scene-hospital .particle{background:radial-gradient(circle,#f3ffff 0,rgba(143,218,237,.72) 35%,transparent 78%);box-shadow:0 0 12px 3px rgba(143,218,237,.3);animation-name:heartbeatGlow}
+.player.scene-classroom .particle,.player.scene-gallery .particle{background:radial-gradient(circle,#fff7df 0,rgba(255,229,177,.58) 38%,transparent 78%);box-shadow:0 0 9px 2px rgba(255,229,177,.22);animation-name:lazyDust}
+.player.scene-prayer .particle{background:radial-gradient(circle,#fff5d8 0,rgba(255,195,117,.75) 35%,transparent 78%);box-shadow:0 0 15px 4px rgba(255,190,112,.3);animation-name:candleFlicker}
+.player.scene-rescue .particle{width:3px!important;height:15px!important;border-radius:8px;background:linear-gradient(180deg,transparent,#fff3c9,transparent);box-shadow:0 0 10px 2px rgba(255,226,168,.35);animation-name:rescueSpark}
+.player.scene-plane .particle{width:18px!important;height:2px!important;border-radius:8px;background:linear-gradient(90deg,transparent,#fff,transparent);box-shadow:0 0 9px 2px rgba(218,231,255,.3);animation-name:skyGlide}
+.player.scene-silhouette .atmosphere:before{inset:-35%;opacity:.5;background:radial-gradient(ellipse at 30% 65%,rgba(205,213,230,.2),transparent 45%),radial-gradient(ellipse at 75% 35%,rgba(221,213,239,.18),transparent 42%);animation:mistDrift 12s ease-in-out infinite alternate}
+.player.scene-silhouette .particle{background:radial-gradient(circle,#f2f0ff 0,rgba(190,190,220,.5) 40%,transparent 78%);box-shadow:0 0 10px 2px rgba(210,210,235,.2);animation-name:mistSpeck}
+.player.scene-book .atmosphere{background:radial-gradient(ellipse at 50% 50%,rgba(255,224,164,.22),transparent 62%)}
+.player.scene-book .particle{background:radial-gradient(circle,#fff9e9 0,rgba(255,221,155,.8) 35%,transparent 78%);box-shadow:0 0 16px 4px rgba(255,221,155,.35);animation-name:bookSparkle}
+@keyframes warmBokeh{0%,100%{opacity:0;transform:translateY(12px) scale(.6)}40%{opacity:.7;transform:translateY(-8px) scale(1.35)}70%{opacity:.35;transform:translateY(-22px) scale(.9)}}
+@keyframes clockOrbit{0%{opacity:0;transform:rotate(0deg) translateX(10px) scale(.5)}35%{opacity:.85}100%{opacity:0;transform:rotate(360deg) translateX(28px) scale(1.2)}}
+@keyframes fastStreak{0%{opacity:0;transform:translate3d(-45px,-25px,0) rotate(24deg)}25%{opacity:.8}100%{opacity:0;transform:translate3d(85px,65px,0) rotate(24deg)}}
+@keyframes fallingAsh{0%{opacity:0;transform:translate3d(0,-15px,0) scale(.7)}20%{opacity:.45}100%{opacity:0;transform:translate3d(24px,95px,0) scale(1.1)}}
+@keyframes sunRays{from{transform:rotate(0deg) scale(1)}to{transform:rotate(360deg) scale(1.04)}}
+@keyframes hopeFloat{0%,100%{opacity:0;transform:translateY(12px) scale(.5)}50%{opacity:.8;transform:translateY(-18px) scale(1.2)}}
+@keyframes heartbeatGlow{0%,100%{opacity:.12;transform:scale(.65)}18%{opacity:.9;transform:scale(1.45)}32%{opacity:.35;transform:scale(.9)}48%{opacity:.75;transform:scale(1.2)}}
+@keyframes lazyDust{0%,100%{opacity:0;transform:translate3d(0,10px,0)}45%{opacity:.6;transform:translate3d(12px,-12px,0)}}
+@keyframes candleFlicker{0%,100%{opacity:.15;transform:scale(.75) translateY(5px)}30%{opacity:.9;transform:scale(1.25) translateY(-5px)}55%{opacity:.4;transform:scale(.9) translateY(-12px)}}
+@keyframes rescueSpark{0%{opacity:0;transform:translate3d(-25px,35px,0) rotate(30deg)}20%{opacity:.9}100%{opacity:0;transform:translate3d(55px,-65px,0) rotate(30deg)}}
+@keyframes skyGlide{0%{opacity:0;transform:translateX(-60px)}35%{opacity:.8}100%{opacity:0;transform:translateX(80px)}}
+@keyframes mistDrift{from{transform:translate3d(-2%,1%,0) scale(1)}to{transform:translate3d(3%,-2%,0) scale(1.12)}}
+@keyframes mistSpeck{0%,100%{opacity:0;transform:translateY(10px) scale(.7)}50%{opacity:.45;transform:translateY(-18px) scale(1.1)}}
+@keyframes bookSparkle{0%,100%{opacity:0;transform:scale(.45) rotate(0deg)}45%{opacity:.9;transform:scale(1.45) rotate(45deg)}}
+#musicToggle{white-space:nowrap}
+
+
+.titleCard .main,.titleCard .sub{opacity:0;filter:blur(5px);transition:opacity .65s ease,filter .75s ease}
+.titleCard.show .main,.titleCard.show .sub{opacity:1;filter:blur(0)}
+
+
+.fullscreenToggle{position:absolute;top:14px;right:14px;z-index:20;width:42px;height:42px;padding:0;border:1px solid rgba(255,255,255,.48);border-radius:50%;background:rgba(10,12,20,.58);color:#fff;font:24px/1 Arial,sans-serif;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);opacity:.82;transition:opacity .2s,background .2s}
+.fullscreenToggle:hover{opacity:1;background:rgba(35,38,52,.88)}
+#player:fullscreen{width:100vw;height:100vh;max-width:none;aspect-ratio:auto;border-radius:0;box-shadow:none;background:#05060a}
+#player:-webkit-full-screen{width:100vw;height:100vh;max-width:none;aspect-ratio:auto;border-radius:0;box-shadow:none;background:#05060a}
+#player:fullscreen .art,#player:-webkit-full-screen .art{background-size:contain;background-repeat:no-repeat}
+/* 전체 화면: 강의실 뒷자리에서도 읽히도록 자막을 키우고 중앙보다 약간 아래(약 58%)에 배치 */
+#player:fullscreen .captionBox,#player:-webkit-full-screen .captionBox{left:7%;right:7%;bottom:38%;padding:0}
+#player:fullscreen .caption,#player:-webkit-full-screen .caption{font-size:clamp(32px,3.6vw,60px);font-weight:600;line-height:1.45;letter-spacing:.01em;text-shadow:0 2px 5px rgba(0,0,0,.98),0 4px 18px rgba(0,0,0,.98),0 0 32px rgba(0,0,0,.95)}
+#player:fullscreen .fullscreenToggle,#player:-webkit-full-screen .fullscreenToggle{top:20px;right:20px}
+@media(max-width:600px){.fullscreenToggle{top:9px;right:9px;width:38px;height:38px}}
+</style></head><body><main class="wrap"><div class="player" id="player"><div class="art" id="art"></div><div class="art artNext" id="artNext"></div><div class="shade" id="shade"></div><div class="atmosphere" id="atmosphere" aria-hidden="true"></div><div class="captionBox" id="captionBox"><div class="caption" id="caption"></div></div><div class="titleCard" id="titleCard"><div class="main" id="titleText"></div><div class="sub" id="titleSub"></div><div class="ornament"></div></div><button class="fullscreenToggle" id="fullscreenToggle" type="button" aria-label="전체 화면으로 보기" title="전체 화면">⛶</button><div class="playOverlay" id="overlay"><button class="bigPlay" id="start">▶ 이야기 시작하기</button></div></div><div class="hud"><button id="toggle">Ⅱ 일시정지</button><button id="restart">↺ 처음부터</button><button id="musicToggle" aria-label="배경 음악 음소거">♪ 음악</button><div class="progress" id="progress"><div class="bar" id="bar"></div></div><div class="clock" id="clock">00:00 / 01:42</div></div></main><audio id="bgm" preload="auto" src="https://raw.githubusercontent.com/suzyjune/sekket_blog/main/ai-illusory-heart-bgm.mp3" loop></audio><script>
+const scenes=[{"kind":"title","title":"아흔아홉 번의 어제","sub":"","duration":4},{"kind":"wedding","title":"우리의 결혼식 날, 그가 죽었다.","sub":"","duration":8},{"kind":"watch","title":"그를 살리기 위해,\n나는 시간을 되돌렸다.","sub":"","duration":8},{"kind":"truck","title":"나는 매번 그에게 달려갔다.\n조금 더 빨리, 조금 더 간절하게","sub":"","duration":9},{"kind":"funeral","title":"하지만 아흔아홉 번의 시간은\n끝내 이별로 돌아왔다.","sub":"","duration":7},{"kind":"sunrise","title":"그리고 다시,\n백 번째 기회가 시작되었다.","sub":"","duration":6},{"kind":"cross","title":"이번에는 달랐다.\n나는 그를 알아보았지만 그는 나를 알지 못했다.","sub":"","duration":8},{"kind":"hospital","title":"죽음은 다시 찾아왔지만,\n이번에는 그가 살아났다.","sub":"","duration":7},{"kind":"classroom","title":"그러나 그의 기억 속에 나는 없었다.\n그래서 나는 다시, 그의 처음이 되기로 했다.","sub":"","duration":9},{"kind":"gallery","title":"함께 걷고, 웃고, 서로의 하루를 궁금해했다.\n그에게는 처음 만나는 사랑. 나에게는 다시 얻은 기적","sub":"","duration":10},{"kind":"prayer","title":"이번에는 오래도록 이 순간이 계속되기를 바랐다.\n그러나 운명은 아직 마지막 이야기를 남겨두고 있었다.","sub":"","duration":9},{"kind":"title","title":"그 남자의 이야기","sub":"","duration":3},{"kind":"cherry","title":"처음 본 그녀에게 자꾸 마음이 간다.","sub":"","duration":7},{"kind":"classroom","title":"나에 대해 너무 잘 아는 그녀.\n그녀가 쓴 소설이 왜 우리의 이야기처럼 느껴질까.","sub":"","duration":8},{"kind":"rescue","title":"내가 왜 그녀가 좋아하는 비누향을 풍기고 있는지,\n함께 다닌 학교의 추억은 없지만\n간질간질한 기분은 그대로인지,\n그녀 주변에선 왜 자꾸 사고가 나는지,","sub":"","duration":12},{"kind":"title","title":"이번에는 내가 너를 구할게","sub":"","duration":3},{"kind":"rescue","title":"아흔아홉 번의 어제,\n그리고 그녀가 홀로 감당한 모든 시간.\n이번에는 그가 달려갔다.","sub":"","duration":9},{"kind":"title","title":"백 번의 어제","sub":"","duration":3},{"kind":"plane","title":"시간의 틈 사이에서 기억을 되찾은 두 사람.\n그리고 마침내, 같은 내일을 향해 떠났다.","sub":"","duration":8},{"kind":"silhouette","title":"그러나 운명은 여기서 멈추지 않았다.","sub":"","duration":6},{"kind":"book","title":"백번의 어제.","sub":"태이린","duration":7}];// 장면 번호별 GitHub 이미지 주소. 타이틀 장면은 이미지 없이 텍스트로 표시합니다.
+const assets=[null,null,"https://raw.githubusercontent.com/suzyjune/sekket_blog/main/02-Wedding.png","https://raw.githubusercontent.com/suzyjune/sekket_blog/main/03-Clock.png","https://raw.githubusercontent.com/suzyjune/sekket_blog/main/04-Truck.png","https://raw.githubusercontent.com/suzyjune/sekket_blog/main/05-99-deaths.png","https://raw.githubusercontent.com/suzyjune/sekket_blog/main/06-100th.png","https://raw.githubusercontent.com/suzyjune/sekket_blog/main/07-passing.png","https://raw.githubusercontent.com/suzyjune/sekket_blog/main/08-hospital.png","https://raw.githubusercontent.com/suzyjune/sekket_blog/main/09-class.png","https://raw.githubusercontent.com/suzyjune/sekket_blog/main/10-gallery.png","https://raw.githubusercontent.com/suzyjune/sekket_blog/main/11-wish.png",null,"https://raw.githubusercontent.com/suzyjune/sekket_blog/main/13-first.png","https://raw.githubusercontent.com/suzyjune/sekket_blog/main/14-reading.png","https://raw.githubusercontent.com/suzyjune/sekket_blog/main/15-memory.png",null,"https://raw.githubusercontent.com/suzyjune/sekket_blog/main/17-her-death.png",null,"https://raw.githubusercontent.com/suzyjune/sekket_blog/main/19-future.png","https://raw.githubusercontent.com/suzyjune/sekket_blog/main/20-destiny.png","https://raw.githubusercontent.com/suzyjune/sekket_blog/main/21-ending.png"];let index=0,elapsed=0,playing=false,last=0,raf=0;const art=document.getElementById('art'),box=document.getElementById('captionBox'),caption=document.getElementById('caption'),titleCard=document.getElementById('titleCard'),titleText=document.getElementById('titleText'),titleSub=document.getElementById('titleSub'),overlay=document.getElementById('overlay'),bar=document.getElementById('bar'),clock=document.getElementById('clock');
+const player=document.getElementById('player'), atmosphere=document.getElementById('atmosphere');
+// Decorative particles are independent of the source artwork and never contain text.
+for(let n=0;n<26;n++){const p=document.createElement('i');p.className='particle';p.style.setProperty('--x',(4+(n*37)%92)+'%');p.style.setProperty('--y',(5+(n*53)%88)+'%');p.style.setProperty('--size',(3+(n%5)*2)+'px');p.style.setProperty('--dur',(3.8+(n%7)*.9)+'s');p.style.setProperty('--delay',(-((n*1.37)%12))+'s');atmosphere.appendChild(p)}
+for(let n=0;n<17;n++){const p=document.createElement('i');p.className='petal';p.style.setProperty('--x',(3+(n*29)%94)+'%');p.style.setProperty('--size',(9+(n%4)*3)+'px');p.style.setProperty('--dur',(8+(n%6)*1.7)+'s');p.style.setProperty('--delay',(-((n*2.1)%16))+'s');p.style.setProperty('--rot',(n*47)+'deg');p.style.setProperty('--drift',(-42+(n*17)%84)+'px');atmosphere.appendChild(p)}
+const total=scenes.reduce((a,s)=>a+s.duration,0);let starts=[];scenes.reduce((a,s,i)=>{starts[i]=a;return a+s.duration},0);
+function fmt(n){let m=Math.floor(n/60),s=Math.floor(n%60);return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')}
+// Preload every GitHub image before it is needed, preventing blank flashes during scene changes.
+const imageLoads={};
+assets.forEach(url=>{if(!url||imageLoads[url])return;imageLoads[url]=new Promise(resolve=>{const im=new Image();im.onload=()=>resolve(true);im.onerror=()=>resolve(false);im.src=url;if(im.complete)resolve(im.naturalWidth>0)})});
+let renderToken=0,renderTimer=0;
+let lastRenderedKind=null;
+const artNext=document.getElementById('artNext');
+let activeArt=art;
+
+function render(i){
+  const previousKind=lastRenderedKind;
+  index=i;
+  const token=++renderToken;
+  clearTimeout(renderTimer);
+  const s=scenes[i];
+  lastRenderedKind=s.kind;
+
+  player.className='player scene-'+s.kind;
+  box.classList.remove('show');
+
+  if(s.kind==='title'){
+    // Fade the outgoing artwork away while the title card softly appears.
+    art.classList.remove('show');
+    artNext.classList.remove('show');
+    titleText.textContent=s.title;
+    titleSub.textContent=s.sub;
+    requestAnimationFrame(()=>{
+      if(token!==renderToken)return;
+      titleCard.classList.add('show');
+    });
+  }else{
+    titleCard.classList.remove('show');
+    titleText.textContent='';
+    titleSub.textContent='';
+
+    // The final cover image is intentionally shown without an overlaid caption.
+    const isFinalScene=(i===scenes.length-1);
+    caption.textContent=isFinalScene?'':s.title;
+    const url=assets[i+1];
+    const incoming=(activeArt===art)?artNext:art;
+    const outgoing=(activeArt===art)?art:artNext;
+
+    Promise.resolve(imageLoads[url]).then(loaded=>{
+      if(token!==renderToken)return;
+      if(!loaded||!url)return;
+
+      // Prepare the incoming layer invisibly, then cross-dissolve both images.
+      incoming.classList.remove('show');
+      incoming.style.backgroundImage=`url("${url}")`;
+      incoming.style.zIndex='1';
+      outgoing.style.zIndex='0';
+      requestAnimationFrame(()=>{
+        if(token!==renderToken)return;
+        incoming.classList.add('show');
+        outgoing.classList.remove('show');
+        activeArt=incoming;
+        if(!isFinalScene)box.classList.add('show');
+      });
+    });
+  }
+}
+const SPEED=1.75;
+const bgm=document.getElementById('bgm');
+const musicToggle=document.getElementById('musicToggle');
+bgm.volume=0;
+bgm.loop=true;
+let musicMuted=false;
+const sceneMusicVolume={
+  title:.16,wedding:.23,watch:.18,truck:.21,funeral:.13,sunrise:.22,
+  cross:.23,hospital:.19,classroom:.22,gallery:.26,prayer:.20,cherry:.25,
+  rescue:.34,plane:.29,silhouette:.23,book:.20
+};
+function updateMusicVolume(){
+  const target=musicMuted?0:(sceneMusicVolume[scenes[index].kind]??.22);
+  bgm.volume+=(target-bgm.volume)*.075;
+}
+function syncMusicToTimeline(){
+  if(bgm.readyState>0&&Number.isFinite(bgm.duration)){
+    bgm.currentTime=Math.min(elapsed/SPEED,Math.max(0,bgm.duration-.05));
+  }
+}
+function tick(ts){
+  if(!playing)return;
+  if(!last)last=ts;
+  const dt=(ts-last)/1000;
+  last=ts;
+  elapsed+=dt*SPEED;
+  while(index<scenes.length-1&&elapsed>=starts[index]+scenes[index].duration)render(index+1);
+  if(elapsed>=total){
+    elapsed=total;
+    playing=false;
+    bgm.pause();
+    document.getElementById('toggle').textContent='▶ 다시 재생';
+  }
+  updateMusicVolume();
+  bar.style.width=(elapsed/total*100)+'%';
+  clock.textContent=fmt(elapsed/SPEED)+' / '+fmt(total/SPEED);
+  if(playing)raf=requestAnimationFrame(tick);
+}
+function play(){
+  if(elapsed>=total){
+    elapsed=0;
+    render(0);
+    syncMusicToTimeline();
+  }
+  playing=true;
+  last=0;
+  overlay.classList.add('hide');
+  document.getElementById('toggle').textContent='Ⅱ 일시정지';
+  if(!musicMuted)bgm.play().catch(()=>{});
+  cancelAnimationFrame(raf);
+  raf=requestAnimationFrame(tick);
+}
+document.getElementById('start').onclick=play;
+document.getElementById('toggle').onclick=()=>{
+  if(playing){
+    playing=false;
+    cancelAnimationFrame(raf);
+    bgm.pause();
+    document.getElementById('toggle').textContent='▶ 재생';
+  }else play();
+};
+document.getElementById('restart').onclick=()=>{
+  playing=false;
+  cancelAnimationFrame(raf);
+  bgm.pause();
+  elapsed=0;
+  render(0);
+  syncMusicToTimeline();
+  bgm.volume=0;
+  bar.style.width='0%';
+  clock.textContent='00:00 / '+fmt(total/SPEED);
+  overlay.classList.remove('hide');
+  document.getElementById('toggle').textContent='Ⅱ 일시정지';
+};
+musicToggle.onclick=()=>{
+  musicMuted=!musicMuted;
+  bgm.muted=musicMuted;
+  musicToggle.textContent=musicMuted?'♪ 음소거':'♪ 음악';
+  musicToggle.setAttribute('aria-label',musicMuted?'배경 음악 켜기':'배경 음악 음소거');
+  if(!musicMuted&&playing)bgm.play().catch(()=>{});
+};
+document.getElementById('progress').onclick=e=>{
+  const r=e.currentTarget.getBoundingClientRect();
+  elapsed=Math.max(0,Math.min(total,(e.clientX-r.left)/r.width*total));
+  let i=scenes.length-1;
+  for(let j=0;j<scenes.length;j++)if(elapsed<starts[j]+scenes[j].duration){i=j;break}
+  render(i);
+  syncMusicToTimeline();
+  bar.style.width=(elapsed/total*100)+'%';
+  clock.textContent=fmt(elapsed/SPEED)+' / '+fmt(total/SPEED);
+  if(playing){
+    last=0;
+    cancelAnimationFrame(raf);
+    raf=requestAnimationFrame(tick);
+  }
+};
+render(0);
+clock.textContent='00:00 / '+fmt(total/SPEED);
+
+
+const fullscreenToggle=document.getElementById('fullscreenToggle');
+function syncFullscreenButton(){
+  const active=!!(document.fullscreenElement||document.webkitFullscreenElement);
+  fullscreenToggle.textContent=active?'⤢':'⛶';
+  fullscreenToggle.setAttribute('aria-label',active?'전체 화면 종료':'전체 화면으로 보기');
+  fullscreenToggle.title=active?'전체 화면 종료':'전체 화면';
+}
+fullscreenToggle.addEventListener('click',async()=>{
+  try{
+    if(document.fullscreenElement||document.webkitFullscreenElement){
+      if(document.exitFullscreen) await document.exitFullscreen();
+      else if(document.webkitExitFullscreen) document.webkitExitFullscreen();
+    }else{
+      const target=player;
+      if(target.requestFullscreen) await target.requestFullscreen();
+      else if(target.webkitRequestFullscreen) target.webkitRequestFullscreen();
+    }
+  }catch(error){
+    console.warn('전체 화면 전환을 지원하지 않는 브라우저입니다.',error);
+  }
+});
+document.addEventListener('fullscreenchange',syncFullscreenButton);
+document.addEventListener('webkitfullscreenchange',syncFullscreenButton);
+syncFullscreenButton();
+</script></body></html>
